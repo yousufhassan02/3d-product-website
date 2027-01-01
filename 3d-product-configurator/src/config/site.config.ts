@@ -2,7 +2,7 @@ import type { SiteConfig } from '../components/site/types';
 
 // The words on the website, and what the product does while people scroll. The product itself is in product.config.ts.
 export const siteConfig: SiteConfig = {
-  // url: 'https://example.com', // set this before you publish: search engines need it
+  url: 'https://3d-product-website-five.vercel.app', // the live demo: change this to your own address before you publish
   title: 'Dome lamp: a desk lamp with a lift-off shade',
   description: 'Look round the Dome desk lamp in 3D. Try six shade colours and five metal finishes, and lift the shade off to see how it fits together.',
   shareImage: { src: '/share.jpg', alt: 'The Dome lamp: a red dome shade on a leaning brass stem' },

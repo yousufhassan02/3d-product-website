@@ -2,6 +2,8 @@
 
 Show a product in 3D: a website where it turns, changes colour and comes apart as people scroll, with a configurator they can play with. Everything here is free under the MIT License.
 
+**[Live Demo](https://3d-product-website-five.vercel.app)**
+
 ![A desk lamp website: the lamp turns, lifts its shade off and changes colour while the page scrolls, then a visitor picks colours in the configurator](media/demo-product-configurator.gif)
 
 | Folder | What it is |
