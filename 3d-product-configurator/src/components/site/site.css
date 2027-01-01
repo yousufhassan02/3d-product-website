@@ -1,0 +1,70 @@
+.ps {
+  --ps-gutter: clamp(20px, 3.4vw, 56px);
+  position: relative;
+  background: var(--ps-paper);
+  color: var(--ps-ink);
+  line-height: 1.5;
+}
+.ps a { color: inherit; }
+.ps h1, .ps h2 { margin: 0; font-weight: 600; letter-spacing: -0.035em; text-wrap: balance; }
+.ps-section h2 { font-size: clamp(2rem, 4.2vw, 4rem); line-height: 1; }
+
+.ps-header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; padding: 14px var(--ps-gutter); }
+.ps-header nav { display: flex; gap: clamp(16px, 2vw, 32px); }
+.ps-header a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.ps-name { font-weight: 600; letter-spacing: -0.01em; }
+
+.ps-story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); color: var(--ps-ink); }
+.ps-story, .ps-stage { background-color: var(--ps-paper); transition: background-color 500ms ease, color 200ms ease; }
+.ps-stage { grid-area: 1 / 2; position: sticky; top: 0; height: 100svh; }
+/* Close-ups can run past the stage. Fading that edge hides where the picture stops. */
+.ps-stage .pc-canvas { mask-image: linear-gradient(to right, transparent, #000 9%); }
+.ps-scenes { grid-area: 1 / 1; padding-left: var(--ps-gutter); }
+.ps-scenes article { min-height: 100svh; box-sizing: border-box; padding: 88px 0 48px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.ps-scenes h1 { font-size: clamp(3.25rem, 8.6vw, 9rem); line-height: 0.9; letter-spacing: -0.05em; }
+.ps-scenes h2 { font-size: clamp(2.25rem, 5vw, 5rem); line-height: 0.98; }
+.ps-scenes p { margin: clamp(16px, 2vw, 28px) 0 0; max-width: 38ch; font-size: clamp(1.0625rem, 1.4vw, 1.375rem); }
+.ps-action { display: inline-flex; align-items: center; min-height: 52px; margin-top: 28px; padding: 0 26px; border-radius: 26px; background: var(--ps-ink); font-weight: 600; text-decoration: none; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.ps .ps-action { color: var(--ps-paper); }
+.ps-action:active { transform: scale(0.97); }
+
+.ps-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 32px var(--ps-gutter); padding: clamp(72px, 10vw, 152px) var(--ps-gutter); }
+.ps-section + .ps-section { padding-top: 0; }
+.ps-section p { margin: 14px 0 0; max-width: 60ch; }
+.ps-section dl { margin: 0; }
+.ps-section dl > div, .ps-section details { border-top: 1px solid color-mix(in srgb, var(--ps-ink) 24%, transparent); }
+.ps-section dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 20px; padding: 18px 0; }
+.ps-section dd { margin: 0; font-size: 1.25rem; line-height: 1.35; font-weight: 500; }
+.ps-section dt { line-height: 1.6875rem; }
+.ps-section summary { padding: 18px 0; font-size: 1.25rem; line-height: 1.35; font-weight: 500; cursor: pointer; }
+.ps-section details p { margin: 0 0 24px; }
+
+.ps-footer { padding: 28px var(--ps-gutter); background: var(--ps-ink); color: var(--ps-paper); font-size: 0.9375rem; }
+.ps-footer p { margin: 0; }
+
+.ps :is(a, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+.ps .ps-action:focus-visible { outline-color: var(--ps-ink); }
+
+/* On a small phone there is room for one link beside the name. The others are a scroll away. */
+@media (max-width: 560px) {
+  .ps-header nav a:not(:last-child) { display: none; }
+}
+/* Upright screens: the product keeps the top of the screen and the text moves below it. */
+@media (max-width: 820px) and (orientation: portrait) {
+  .ps-story { display: block; }
+  .ps-stage { z-index: 1; height: 46svh; }
+  .ps-stage .pc-canvas { mask-image: none; }
+  .ps-scenes { padding-inline: var(--ps-gutter); }
+  .ps-scenes article { min-height: 66svh; padding: 12px 0 40px; justify-content: flex-start; }
+  .ps-scenes article:first-child { min-height: 54svh; }
+}
+@media (max-width: 820px) {
+  .ps-section { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.ps) { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-story, .ps-stage, .ps-action { transition: none; }
+}

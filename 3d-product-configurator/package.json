@@ -1,0 +1,34 @@
+{
+  "name": "3d-product-configurator",
+  "version": "1.0.0",
+  "description": "Open-source 3D product website and configurator template: a scroll story, swappable materials and colours, and lift-off parts from two config files. Next.js, TypeScript, React Three Fiber.",
+  "author": "Yousuf Hassan",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "keywords": ["threejs", "react-three-fiber", "product-configurator", "product-page", "landing-page", "3d", "nextjs", "typescript", "gltf"],
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "build:model": "node scripts/build-demo-model.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "next": "^16.5.3",
+    "react": "~19.3.1",
+    "react-dom": "~19.3.1",
+    "three": "~0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "~0.188.0",
+    "typescript": "^7.1.2"
+  }
+}

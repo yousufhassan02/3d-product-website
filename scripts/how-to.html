@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>How to use the skill</title>
+<!-- The stage for the "skill" video. record-demos.mjs plays it. The prompt and every line of output come from a real session. -->
+<style>
+  @font-face { font-family: Familjen; src: url(/how-to.woff2); font-weight: 400 700; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 720px; overflow: hidden; position: relative; background: #b7ccd2; color: #101312; font: 400 23px/1.45 Familjen, sans-serif; }
+  h1 { position: absolute; left: 56px; top: 34px; font-size: 50px; line-height: 1.1; font-weight: 700; letter-spacing: -.025em; }
+  .window { position: absolute; left: 56px; top: 116px; width: 1168px; height: 556px; border-radius: 16px; background: #fff; overflow: hidden; box-shadow: 0 24px 60px rgb(16 40 48 / .24); }
+  .bar { height: 48px; display: flex; align-items: center; padding: 0 22px; font-size: 18px; font-weight: 600; border-bottom: 1px solid #dde5e7; }
+  .bar span { margin-left: auto; font-weight: 400; color: #48575b; }
+  code { font: 500 22px/1.5 ui-monospace, Menlo, monospace; }
+  .pane { position: absolute; inset: 48px 0 0; padding: 34px 40px; }
+  #shell { background: #10201f; color: #e6f0ee; }
+  #shell p { margin-bottom: 20px; white-space: pre; }
+  #shell .note { white-space: normal; color: #a9c0bd; font: 400 23px/1.45 Familjen, sans-serif; margin-bottom: 26px; }
+  #shell table { margin-bottom: 30px; border-spacing: 0; }
+  #shell td { padding: 0 44px 6px 0; }
+  #shell td + td { color: #a9c0bd; }
+  #log { position: absolute; inset: 24px 40px 90px; }
+  #ask { width: fit-content; max-width: 800px; margin: 0 0 14px auto; padding: 10px 20px; border-radius: 14px; background: #e4edef; }
+  .step { display: flex; gap: 14px; align-items: baseline; margin-bottom: 4px; }
+  .step b { flex: none; width: 106px; font-weight: 600; }
+  .step.skill { color: #a92a15; }
+  .step.say { margin-top: 12px; font-weight: 600; }
+  #box { position: absolute; left: 40px; right: 40px; top: 124px; height: 216px; padding: 24px 30px; border: 2px solid #101312; border-radius: 14px; background: #fff; font-size: 32px; line-height: 1.35; }
+  #box.idle { top: auto; bottom: 20px; height: 56px; padding: 9px 20px; border-color: #b9c6c9; font-size: 23px; color: #566568; }
+  .idle #send { display: none; }
+  #send { position: absolute; right: 20px; bottom: 20px; padding: 9px 26px; border-radius: 9px; background: #101312; color: #fff; font-size: 25px; font-weight: 600; }
+  .caret::after { content: ''; display: inline-block; width: 2px; height: 1.05em; margin-left: 2px; vertical-align: -.17em; background: currentColor; }
+  #result { opacity: 0; pointer-events: none; } /* loaded early, but must not catch the click on Send */
+  iframe { display: block; width: 1200px; height: 522px; border: 0; transform: scale(.9734); transform-origin: 0 0; }
+  [hidden] { display: none; }
+</style>
+<h1 id="title">1. Add the skill</h1>
+<div class="window" id="session">
+  <div class="bar"><b id="where">Terminal</b><span id="clock"></span></div>
+  <div class="pane" id="shell">
+    <p class="note">Download the skill folder and copy it in once. Every project can use it.</p>
+    <table>
+      <tr><td><code>SKILL.md</code><td>tells Claude how to build it
+      <tr><td><code>references/</code><td>the tested 3D and page components
+      <tr><td><code>assets/</code><td>the studio lighting
+    </table>
+    <p><code id="install" class="caret"></code></p>
+    <p><code id="start"></code></p>
+  </div>
+  <div class="pane" id="chat" hidden>
+    <div id="log"></div>
+    <div id="box"><span id="prompt" class="caret"></span><div id="send">Send</div></div>
+  </div>
+</div>
+<div class="window" id="result">
+  <div class="bar">localhost:3000</div>
+  <iframe src="/" title="The finished website"></iframe>
+</div>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const rise = (el, y, ms) => el.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'both' });
+  const title = (text) => { $('title').textContent = text; rise($('title'), 14, 350); };
+  window.show = {
+    text: (id, text) => { $(id).textContent = text; },
+    caret: (from, to) => { $(from).classList.remove('caret'); if (to) $(to).classList.add('caret'); },
+    chat() { title('2. Say what you want'); $('where').textContent = 'Claude Code'; $('shell').hidden = true; $('chat').hidden = false; rise($('chat'), 0, 250); },
+    sent(text) {
+      title('3. Claude builds it'); $('prompt').textContent = 'Ask for a change'; $('prompt').classList.remove('caret'); $('box').className = 'idle';
+      const ask = Object.assign(document.createElement('div'), { id: 'ask', textContent: text });
+      $('log').append(ask); rise(ask, 20, 300);
+    },
+    step(kind, verb, text) {
+      const row = Object.assign(document.createElement('div'), { className: `step ${kind}` });
+      if (verb) row.append(Object.assign(document.createElement('b'), { textContent: verb }));
+      row.append(text); $('log').append(row); rise(row, 10, 220);
+    },
+    result() { title('4. Open it and play'); $('result').style.pointerEvents = 'auto'; rise($('result'), 120, 600); },
+  };
+</script>
+</html>

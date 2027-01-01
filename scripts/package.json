@@ -1,0 +1,12 @@
+{
+  "name": "demo-recorder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "record": "node record-demos.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.2.0",
+    "playwright": "1.66.0"
+  }
+}
