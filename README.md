@@ -1,6 +1,6 @@
 # 3D product websites, free and open source
 
-Show a product in 3D: a website where it turns, changes colour and comes apart as people scroll, with a configurator they can play with. Everything here is free under the MIT License.
+Show a product in 3D: a website that opens with it between two halves of a slogan, over a backdrop that moves. It turns, changes colour and comes apart as people scroll, with a configurator they can play with. Everything here is free under the MIT License.
 
 **[Live Demo](https://3d-product-website-five.vercel.app)**
 
@@ -31,8 +31,15 @@ npm run dev
 
 **With Claude Code:**
 
+```
+/plugin marketplace add yousufhassan02/3d-product-website
+/plugin install 3d-product-configurator@3d-product-website
+```
+
+Or with the [Skills CLI](https://skills.sh), which also works for other coding agents:
+
 ```bash
-mkdir -p ~/.claude/skills && cp -R claude-skill/3d-product-configurator ~/.claude/skills/
+npx skills add yousufhassan02/3d-product-website
 ```
 
 Start a new session and ask:

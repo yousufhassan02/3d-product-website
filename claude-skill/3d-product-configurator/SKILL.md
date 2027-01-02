@@ -1,6 +1,6 @@
 ---
 name: 3d-product-configurator
-description: Build a complete 3D product website, or only an interactive 3D product configurator, with Three.js, React Three Fiber and TypeScript. The website has a scroll story where the product turns, changes colour and comes apart, then a live configurator, details, questions and search-ready HTML. The configurator switches materials, colours and see-through tints and lifts parts off under studio lighting. Use this skill whenever the user asks for a product website, product page or landing page for a physical product, a 3D product viewer, a product customizer, a "build your own" page, a colour or material picker on a 3D model, an exploded or snap-on 3D assembly, or a page around a .glb or .gltf file, even if they never say 3D or configurator.
+description: Build a complete 3D product website, or only an interactive 3D product configurator, with Three.js, React Three Fiber and TypeScript. The website opens with the product centred between two halves of a slogan over a moving, lit backdrop, then a scroll story where the product turns, changes colour and comes apart, then a live configurator, details, questions and search-ready HTML. The configurator switches materials, colours and see-through tints and lifts parts off under studio lighting. Use this skill whenever the user asks for a product website, product page or landing page for a physical product, a 3D product viewer, a product customizer, a "build your own" page, a colour or material picker on a 3D model, an exploded or snap-on 3D assembly, or a page around a .glb or .gltf file, even if they never say 3D or configurator.
 license: MIT
 ---
 
@@ -40,23 +40,39 @@ Build a product website, or a configurator on its own, where typed config object
 
 `ProductSite` renders, in order: a header, the scroll story, the configurator, the details, the questions and a footer. `details` and `questions` are optional.
 
-**The story** is a list of scenes. The product stays on screen while the text scrolls, and each scene sets a finish, a tint, the parts that are off, and a camera pose. The page takes the background colour of the scene's tint, so choose tint backgrounds that look good as whole pages and differ clearly from one scene to the next.
+**The opening** is the first screen. The product stands in the middle, and a slogan starts top left and ends bottom right below it. The product or brand name (`brand`) is in the top left corner and the links are top right. A short text and the button sit bottom left.
 
-- Two to five scenes. The first is the top of the page: product name, one or two sentences, and the button to the configurator.
+- The slogan is one sentence in two halves of two to four short words, about what makes this product different ("Lift the lid / on light."). It is the page's `<h1>`, so name the product in `opening.text` and in `title`.
+- Nothing may cover the slogan. Check 390, 768, 1024 and 1440 px wide; if a wide product reaches the letters, lower `WIDE[0].size` in `Story.tsx` or `pose.zoom`.
+- `look: [0, 0, 0]` centres the product itself. Without it, the camera centres the product together with its `headroom`.
+
+**The backdrop** is never a flat colour. `LivingBackdrop` draws folds of silk, a soft floor line and light that wanders across both, on one fixed canvas behind the whole page. The product's name also drifts past in giant letters on every screen except the opening. Each section says what it wants with `data-backdrop="#rrggbb"`, and `data-backdrop-words` for the letters. Sections you add should carry both and keep their own background transparent.
+
+**The story** is a list of scenes after the opening. The product stays on screen while the text scrolls, and each scene sets a finish, a tint, the parts that are off, and a camera pose. The backdrop takes the background colour of the scene's tint. Backdrops must be dark, because all text is white: `inkOn(color)` from `motion.ts` has to return `#ffffff`.
+
+**Colour follows 70/20/10.** Two main colours and one accent for the whole site, never a new colour per scene:
+
+- **70%** one deep main colour: `background` in both configs, and the backdrop of most tints.
+- **20%** a second main colour, taken from the product's own material where possible (the lamp's brass becomes a bronze). Use it as the backdrop of tints that would sink into the first colour, on one or two scenes.
+- **10%** one bright `accent`, only on buttons, and matched to the product's default tint so the product and the button answer each other. White text has to be readable on it.
+
+**Scenes:**
+
+- One to four scenes.
 - Give each scene one idea the 3D view can show: the part that comes off, a close-up of a real feature, the range of colours.
-- `pose.zoom` above 1 moves in on `pose.look`, a point in the same normalised units as part offsets. After setting a close-up, take a screenshot and adjust it: the feature should sit in the middle of the stage, not run under the text.
+- `pose.zoom` above 1 moves in on `pose.look`, a point in the same normalised units as part offsets. After setting a close-up, take a screenshot and adjust it: the feature should sit beside the text on wide screens and above it on phones.
 - Start scenes from different sides. The camera swings between them, and that movement is most of the effect.
 
 **The words.** Write plain, specific copy for this product. Take facts from the user or from the model. Never make up measurements, materials, prices, reviews, awards or stock levels; ask for them, leave the row out, or mark the page as a sample. Do not add a shop button or a sign-up form unless the user asks for one.
 
 **Being found.** All text is in the HTML before any 3D loads. Keep it that way, and set up the page around it:
-- `title` and `description` from the site config, Open Graph tags with `shareImage` (1200 x 630; a screenshot of the first screen works well), and one `<h1>`, which the first scene already provides.
+- `title` and `description` from the site config, Open Graph tags with `shareImage` (1200 x 630; a screenshot of the first screen works well), and one `<h1>`, which the slogan already provides.
 - `Product` JSON-LD with name, description and image. No offers or ratings unless they are real.
 - Once the user gives the real address: canonical link, `sitemap.xml` and `robots.txt`.
 
 In Next.js, use `metadata` in the layout, plus `sitemap.ts` and `robots.ts`. With `model: { build }`, render `ProductSite` from a small `'use client'` file and keep `metadata` in the server layout; the text is still rendered on the server. A client-only setup such as Vite sends an empty page to crawlers, so prefer Next.js for a new website.
 
-**Making it look like the product's own.** Pick a font, `theme` colours and tint backgrounds that suit the product, and edit `site.css` freely. Keep the sticky stage and the `min-height` of the scenes, because the story depends on them.
+**Making it look like the product's own.** Pick a font and the three colours that suit the product, and edit `site.css` freely. Keep the sticky stage and the `min-height` of the scenes, because the story depends on them.
 
 ## The files
 
@@ -68,9 +84,10 @@ In Next.js, use `metadata` in the layout, plus `sitemap.ts` and `robots.ts`. Wit
 | `SceneCanvas.tsx` | Canvas, lighting rig, camera bounds, keyboard turning, adaptive resolution. |
 | `ConfiguratorUI.tsx` | Swatches, opacity slider and part buttons, all generated from the config. |
 | `LazyScene.tsx` | Loads three.js only when a scene is about to be seen. Shows the loading and error messages. |
-| `Configurator.tsx` | Holds the selection and floods the backdrop. Import this one for a configurator. |
+| `Configurator.tsx` | Holds the selection and the backdrop colour. Import this one for a configurator. |
+| `LivingBackdrop.tsx` | The moving room behind the page, in plain WebGL so it does not wait for three.js. |
 | `configurator.css` | Layout and controls, all under `.pc`. Restyle it to fit the product. |
-| `site/types.ts` | `SiteConfig` and `Scene`. |
+| `site/types.ts` | `SiteConfig`, `Opening` and `Scene`. |
 | `site/ProductSite.tsx` | The whole website. Import this one for a site. |
 | `site/Story.tsx` | Picks the scene from the scroll position and passes it to the 3D view. |
 | `site/site.css` | Layout of the website, all under `.ps`. |
@@ -113,7 +130,8 @@ Use elapsed time everywhere. `x += (target - x) * 0.1` runs twice as fast on a 1
 - **`lerp`**: for calm slides with no impact.
 - **Tint swap**: the part lifts to 0.8 at double speed, changes colour at the top, then snaps back. The backdrop changes on the landing, so the hit appears to cause it.
 - **Landing**: a nod of `exp(-t/110) * sin(t/42) * 0.07` radians.
-- **Reduced motion**: parts and colours change at once, with no hover, nod or flood.
+- **Backdrop**: the colour near the product follows in 150 ms and the far edges in 480 ms, so it spreads outward and can be interrupted.
+- **Reduced motion**: parts and colours change at once, with no hover or nod, and the backdrop stands still.
 
 Offsets use normalised units (1 is the distance from the centre to the furthest corner), so the same config works whether the model was exported in millimetres or metres. Useful range: 0.2 to 0.5.
 
@@ -158,6 +176,7 @@ Bevel every edge (`RoundedBoxGeometry`, or `ExtrudeGeometry` with a bevel). Shar
 - Cap pixel ratio at 2. After about 1.5 s of slow frames, drop to 1.5 once and stay there; switching back and forth flickers.
 - Load three.js and create a canvas only when its stage is close to the screen. A website has two canvases, so this halves the work at the start.
 - Stop the frame loop while the stage is off screen.
+- Draw the backdrop at half resolution. It is soft, so nobody can tell, and it costs a quarter.
 - Bake the contact shadow with `frames={1}`.
 - Keep the model under about 2 MB and the HDRI at 256 to 512 px wide. To compress: `npx @gltf-transform/cli optimize in.glb out.glb --texture-compress webp --instance false --flatten false --join false --palette false --simplify false`. Leaving out those `false` flags can merge or rename the parts your config points at.
 
@@ -175,6 +194,7 @@ For a website, also:
 
 - [ ] Scroll slowly from top to bottom and back up: every scene shows the right colours, parts and view, at 390 and 1440 px.
 - [ ] The wheel and a vertical swipe scroll the page when the pointer is over the 3D view.
+- [ ] The slogan, the product and the small text do not touch each other at 390, 768, 1024 and 1440 px.
 - [ ] Every header link lands on its section.
 - [ ] The page source contains all the text, one `<h1>`, a title and a description.
 - [ ] Nothing on the page is an invented fact.

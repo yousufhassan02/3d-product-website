@@ -70,7 +70,7 @@ test('every name in the config is in the model, and every default exists', () =>
 test('the website only names finishes, tints, parts and pictures that exist', () => {
   const ids = (list: { id: string }[] = []) => list.map((o) => o.id);
   assert.ok(site.scenes.length > 0);
-  for (const { title, finish, tint, detached = [] } of site.scenes) {
+  for (const { title, finish, tint, detached = [] } of [{ title: 'opening', ...site.opening }, ...site.scenes]) {
     assert.ok(!finish || ids(config.finishes.options).includes(finish), `${title}: no finish called ${finish}`);
     assert.ok(!tint || ids(config.tints?.options).includes(tint), `${title}: no tint called ${tint}`);
     for (const id of detached) assert.ok(ids(config.parts).includes(id), `${title}: no part called ${id}`);
@@ -78,9 +78,12 @@ test('the website only names finishes, tints, parts and pictures that exist', ()
   assert.ok(existsSync(new URL(`../public${site.shareImage.src}`, import.meta.url)), `${site.shareImage.src} is not in /public`);
 });
 
-test('backdrop and page colours are #rrggbb, and text stays readable on them', () => {
+test('every backdrop and the accent are #rrggbb, and dark enough for white text', () => {
   const tints = config.tints?.options.flatMap((t) => t.background ?? []) ?? [];
-  for (const color of [config.background, site.theme.paper, site.theme.ink, ...tints]) assert.match(color, /^#[0-9a-f]{6}$/i);
+  for (const color of [config.background, config.accent, site.background, ...tints]) {
+    assert.match(color, /^#[0-9a-f]{6}$/i);
+    assert.equal(inkOn(color), '#ffffff', `${color} is too light`);
+  }
   assert.equal(inkOn('#ffffff'), '#101312');
   assert.equal(inkOn('#101312'), '#ffffff');
 });

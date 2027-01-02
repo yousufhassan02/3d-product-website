@@ -1,9 +1,10 @@
 'use client';
 
-import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
 import './configurator.css';
 import { ConfiguratorUI, type Selection } from './ConfiguratorUI';
-import { LazyScene, useReducedMotion } from './LazyScene';
+import { LazyScene, useMedia, useReducedMotion } from './LazyScene';
+import { LivingBackdrop } from './LivingBackdrop';
 import { inkOn } from './motion';
 import type { ProductConfig, Tint } from './types';
 
@@ -27,14 +28,23 @@ export function Configurator({ config, section, children }: ConfiguratorProps) {
   }));
   const [backdrop, setBackdrop] = useState(firstTint?.background ?? config.background);
   const reducedMotion = useReducedMotion();
+  const narrow = useMedia('(max-width: 820px)');
 
   const onTintLanded = useCallback((tint: Tint) => setBackdrop(tint.background ?? config.background), [config]);
 
   const Page = section ? 'section' : 'main', Title = section ? 'h2' : 'h1';
 
   return (
-    <Page id={section?.id} className="pc" style={{ '--pc-ink': inkOn(backdrop), '--pc-paper': backdrop } as CSSProperties}>
-      <Backdrop color={backdrop} reducedMotion={reducedMotion} />
+    <Page
+      id={section?.id}
+      className="pc"
+      data-backdrop={backdrop}
+      data-backdrop-at={narrow ? '0.5,0.4' : '0.34,0.55'}
+      data-backdrop-words=""
+      style={{ '--pc-ink': inkOn(backdrop), '--pc-paper': backdrop, '--pc-accent': config.accent } as CSSProperties}
+    >
+      {/* Inside a longer page, the page draws the backdrop. */}
+      {!section && <LivingBackdrop color={backdrop} words={config.name} reducedMotion={reducedMotion} />}
       <header className="pc-title">
         <Title>{section?.title ?? config.name}</Title>
         <p>{section?.description ?? config.description}</p>
@@ -56,35 +66,4 @@ export function Configurator({ config, section, children }: ConfiguratorProps) {
       {children && <footer className="pc-footer">{children}</footer>}
     </Page>
   );
-}
-
-/** The colour runs out from the product across the page. A disc growing by transform alone stays on the compositor. */
-function Backdrop({ color, reducedMotion }: { color: string; reducedMotion: boolean }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const painted = useRef(color);
-  const [initial] = useState(color);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || painted.current === color) return;
-    painted.current = color;
-    const stage = el.parentElement!.querySelector('.pc-stage')!.getBoundingClientRect();
-    const page = el.getBoundingClientRect();
-    const x = stage.left + stage.width / 2 - page.left, y = stage.top + stage.height / 2 - page.top;
-    const r = Math.hypot(Math.max(x, page.width - x), Math.max(y, page.height - y));
-    const layer = document.createElement('i');
-    layer.style.background = color;
-    if (!reducedMotion) Object.assign(layer.style, { inset: 'auto', left: `${x - r}px`, top: `${y - r}px`, width: `${2 * r}px`, height: `${2 * r}px`, borderRadius: '50%' });
-    el.append(layer);
-    const run = layer.animate(
-      reducedMotion ? { opacity: [0, 1] } : { transform: ['scale(0)', 'scale(1)'] },
-      { duration: reducedMotion ? 200 : 750, easing: reducedMotion ? 'ease' : 'cubic-bezier(.23,1,.32,1)' },
-    );
-    run.onfinish = () => {
-      layer.style.cssText = `background:${color}`; // a plain fill again, so it follows a resize
-      while (layer.previousElementSibling) layer.previousElementSibling.remove();
-    };
-  }, [color, reducedMotion]);
-
-  return <div ref={ref} className="pc-backdrop" aria-hidden="true" style={{ background: initial }} />;
 }

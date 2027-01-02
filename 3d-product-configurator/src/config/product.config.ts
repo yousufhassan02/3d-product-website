@@ -7,7 +7,10 @@ export const productConfig: ProductConfig = {
   description: 'Drag to turn it. Choose a finish for the base and a colour for the shade, or lift the shade off to see the bulb.',
 
   model: { url: '/models/lamp.glb' },
-  background: '#b7ccd2',
+
+  // 70/20/10: petrol on most screens, bronze behind the shades that would sink into petrol, tomato on the buttons.
+  background: '#14506b',
+  accent: '#cc3b20',
 
   finishes: {
     label: 'Base finish',
@@ -29,12 +32,12 @@ export const productConfig: ProductConfig = {
     swapPart: 'shade',
     defaultId: 'tomato',
     options: [
-      { id: 'tomato', label: 'Tomato', color: '#c2331c', opacity: 1, background: '#b7ccd2' },
-      { id: 'bottle', label: 'Bottle', color: '#12463a', opacity: 1, background: '#e5b49f' },
-      { id: 'cobalt', label: 'Cobalt', color: '#1c3fae', opacity: 1, background: '#e6bf5c' },
-      { id: 'butter', label: 'Butter', color: '#f0b62e', opacity: 1, background: '#285a61' },
-      { id: 'chalk', label: 'Chalk', color: '#ebe7dd', opacity: 1, background: '#8c4632' },
-      { id: 'plum', label: 'Plum', color: '#561f3f', opacity: 1, background: '#c8cf9d' },
+      { id: 'tomato', label: 'Tomato', color: '#c2331c', opacity: 1, background: '#14506b' },
+      { id: 'bottle', label: 'Bottle', color: '#12463a', opacity: 1, background: '#7d4a0e' },
+      { id: 'cobalt', label: 'Cobalt', color: '#1c3fae', opacity: 1, background: '#7d4a0e' },
+      { id: 'butter', label: 'Butter', color: '#f0b62e', opacity: 1, background: '#14506b' },
+      { id: 'chalk', label: 'Chalk', color: '#ebe7dd', opacity: 1, background: '#14506b' },
+      { id: 'plum', label: 'Plum', color: '#561f3f', opacity: 1, background: '#14506b' },
     ],
   },
 
@@ -65,7 +68,7 @@ export const productConfig: ProductConfig = {
     environmentIntensity: 0.6,
     lights: [
       { color: '#fff4e6', intensity: 3.2, position: [-2, 3, 2] }, // key
-      { color: '#b7ccd2', intensity: 1.6, position: [-3, -2, -1], tracksBackdrop: true }, // fill from the room
+      { color: '#14506b', intensity: 1.6, position: [-3, -2, -1], tracksBackdrop: true }, // fill from the room
       { color: '#ffffff', intensity: 3, position: [1, 4, -3] }, // rim, so dark finishes keep their shape
       { color: '#ffffff', intensity: 1.6, position: [4, 0, 0.5] }, // side edge
     ],

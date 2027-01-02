@@ -7,7 +7,9 @@ export const productConfig: ProductConfig = {
   description: 'Drag to turn it. Swap the tint, change the finish, or lift the cover off to see how it attaches.',
 
   model: { url: '/models/product.glb' },
-  background: '#dfe9ea',
+  // 70/20/10: one main backdrop, a second for tints that would sink into it, and one accent for the buttons.
+  background: '#1f4a52',
+  accent: '#cc3b20',
 
   finishes: {
     label: 'Body finish',
@@ -27,12 +29,12 @@ export const productConfig: ProductConfig = {
     swapPart: 'cover',
     defaultId: 'smoke',
     options: [
-      { id: 'clear', label: 'Clear', color: '#dfe8e8', opacity: 0.14, background: '#dfe9ea' },
-      { id: 'smoke', label: 'Smoke', color: '#171b19', opacity: 0.85, background: '#f6923a' },
-      { id: 'blue', label: 'Blue', color: '#1b74d1', opacity: 0.62, background: '#6aa9f4' },
-      { id: 'green', label: 'Green', color: '#12905f', opacity: 0.62, background: '#45bd8e' },
-      { id: 'yellow', label: 'Yellow', color: '#e9b41b', opacity: 0.62, background: '#f6d045' },
-      { id: 'red', label: 'Red', color: '#d23b30', opacity: 0.62, background: '#f4695c' },
+      { id: 'clear', label: 'Clear', color: '#dfe8e8', opacity: 0.14, background: '#1f4a52' },
+      { id: 'smoke', label: 'Smoke', color: '#171b19', opacity: 0.85, background: '#7d4310' },
+      { id: 'blue', label: 'Blue', color: '#1b74d1', opacity: 0.62, background: '#7d4310' },
+      { id: 'green', label: 'Green', color: '#12905f', opacity: 0.62, background: '#7d4310' },
+      { id: 'yellow', label: 'Yellow', color: '#e9b41b', opacity: 0.62, background: '#1f4a52' },
+      { id: 'red', label: 'Red', color: '#d23b30', opacity: 0.62, background: '#1f4a52' },
     ],
   },
 
@@ -66,7 +68,7 @@ export const productConfig: ProductConfig = {
     environmentIntensity: 0.6,
     lights: [
       { color: '#fff4e6', intensity: 3.2, position: [-2, 3, 2] }, // key
-      { color: '#dfe9ea', intensity: 1.6, position: [-3, -2, -1], tracksBackdrop: true }, // fill from the room
+      { color: '#1f4a52', intensity: 1.6, position: [-3, -2, -1], tracksBackdrop: true }, // fill from the room
       { color: '#ffffff', intensity: 3, position: [1, 4, -3] }, // rim, so dark finishes keep their shape
       { color: '#ffffff', intensity: 1.6, position: [4, 0, 0.5] }, // side edge
     ],

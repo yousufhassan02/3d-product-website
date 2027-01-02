@@ -33,17 +33,14 @@ export function LazyScene(props: Omit<SceneCanvasProps, 'onReady'>) {
   );
 }
 
-const motionQuery = '(prefers-reduced-motion: reduce)';
-export function useReducedMotion() {
-  return useSyncExternalStore(
-    (changed) => {
-      const query = matchMedia(motionQuery);
-      query.addEventListener('change', changed);
-      return () => query.removeEventListener('change', changed);
-    },
-    () => matchMedia(motionQuery).matches,
-    () => false,
-  );
+export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
+export function useMedia(media: string) {
+  const subscribe = useCallback((changed: () => void) => {
+    const query = matchMedia(media);
+  query.addEventListener('change', changed);
+    return () => query.removeEventListener('change', changed);
+  }, [media]);
+  return useSyncExternalStore(subscribe, () => matchMedia(media).matches, () => false);
 }
 
 /** A missing model or no WebGL shows a message instead of a blank page. The rest of the page keeps working. */

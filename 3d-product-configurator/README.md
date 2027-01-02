@@ -9,11 +9,14 @@
 ## Features
 
 - **A whole website.** Scroll story, configurator, details, questions and footer, in [`src/config/site.config.ts`](src/config/site.config.ts). Each story scene sets the colours, the parts that are off and the camera view.
+- **A first screen with a slogan.** The product stands in the middle, and one sentence starts top left and ends bottom right.
+- **A backdrop that moves.** Folds of silk, a floor and wandering light, drawn in one small WebGL shader and coloured by the product. It levels off before white text gets hard to read, and stands still for people who prefer reduced motion.
+- **Three colours, 70/20/10.** One main colour on most screens, a second behind some, and one `accent` for the buttons.
 - **Or only the configurator.** It also runs full screen at `/configurator`, and drops into any React page.
 - **Easy to find.** All text is in the HTML before any 3D loads, with a title, a description, a share picture and `Product` data for search engines. Add your address and you get canonical links and a sitemap.
 - **One product file.** Model, finishes, tints, moving parts, camera and lights all live in [`src/config/product.config.ts`](src/config/product.config.ts), fully typed.
 - **Snap-on and lift-off parts.** Magnet-style snap, physical spring or smooth lerp, chosen per part. Click mid-animation and it carries on from where it is.
-- **Colour swaps with weight.** The part lifts, changes colour at the top, snaps back, and the backdrop floods with the new colour on the hit.
+- **Colour swaps with weight.** The part lifts, changes colour at the top, snaps back, and the new colour spreads out from the product on the hit.
 - **Studio lighting.** One local HDRI plus key, fill, rim and side lights, so matte black still has edges.
 - **A camera that behaves.** The product is fitted to any screen shape, with limits on angle and zoom and no panning.
 - **Works with your model as it is.** Any size, any units, any pivot. It is centred and scaled for you, and a misspelt part name logs the real ones.
@@ -79,7 +82,7 @@ finishes: {
 
 ### 4. Define tints
 
-Tints are the main colour choice, and each can bring its own page background. `opacity` runs from 0 (invisible) to 1 (solid). If any of them is below 1, people also get an opacity slider. Remove `tints` if finishes are enough.
+Tints are the main colour choice, and each can bring its own page background. Keep backgrounds dark, because the text on them is white (`npm test` checks this). `opacity` runs from 0 (invisible) to 1 (solid). If any of them is below 1, people also get an opacity slider. Remove `tints` if finishes are enough.
 
 ```ts
 tints: {
@@ -88,8 +91,8 @@ tints: {
   swapPart: 'cover', // lifts and snaps back on each change; leave out to blend in place
   defaultId: 'smoke',
   options: [
-    { id: 'smoke', label: 'Smoke', color: '#171b19', opacity: 0.85, background: '#f6923a' },
-    { id: 'blue', label: 'Blue', color: '#1b74d1', opacity: 0.62, background: '#6aa9f4' },
+    { id: 'smoke', label: 'Smoke', color: '#171b19', opacity: 0.85, background: '#7d4310' },
+    { id: 'blue', label: 'Blue', color: '#1b74d1', opacity: 0.62, background: '#1f4a52' },
   ],
 },
 ```
@@ -119,7 +122,17 @@ parts: [
 
 ### 6. Write the website
 
-Open [`src/config/site.config.ts`](src/config/site.config.ts) and replace the text. A scene looks like this:
+Open [`src/config/site.config.ts`](src/config/site.config.ts) and replace the text. `opening` is the first screen:
+
+```ts
+opening: {
+  slogan: ['Lift the lid', 'on light.'], // top left, then bottom right below the product
+  text: 'The Dome desk lamp has a shade that lifts off in one move.',
+  pose: { azimuth: 24, polar: 80, look: [0, 0, 0] },
+},
+```
+
+The top left corner shows the product's name, or `brand` if you set it. A scene after the opening looks like this:
 
 ```ts
 {
@@ -159,7 +172,8 @@ src/
 │   ├── ProductSite.tsx           header, sections and footer
 │   └── Story.tsx                 changes the product as the page scrolls
 └── components/configurator/      framework-light: copy this folder into any React 19 app
-    ├── Configurator.tsx          selection state and backdrop
+    ├── Configurator.tsx          selection state and backdrop colour
+    ├── LivingBackdrop.tsx        the moving room behind every page
     ├── LazyScene.tsx             loads the 3D when it is needed, handles errors
     ├── SceneCanvas.tsx           lights, camera limits, adaptive resolution
     ├── ConfigurableModel.tsx     loads the model, animates finishes, tints and parts

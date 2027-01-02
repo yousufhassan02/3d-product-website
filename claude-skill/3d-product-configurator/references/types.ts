@@ -19,7 +19,7 @@ export interface Tint {
   color: string;
   /** 0 is invisible, 1 is solid. The opacity slider starts here when the tint is picked. */
   opacity: number;
-  /** Backdrop that floods the page when this tint lands, as #rrggbb. Defaults to `background`. */
+  /** Backdrop that spreads from the product when this tint lands, as #rrggbb. Keep it dark: text is white. Defaults to `background`. */
   background?: string;
 }
 
@@ -65,13 +65,21 @@ export interface Pose {
   look?: Vec3;
 }
 
+/** The part of a wide stage the product should fill, as shares of it. `center` counts from the top left. */
+export interface Framing {
+  center: [number, number];
+  size: [number, number];
+}
+
 export interface ProductConfig {
   name: string;
   description: string;
   /** A .glb/.gltf in /public, or a function that builds the model with three.js. `rotation` is in degrees. */
   model: { url: string; rotation?: Vec3 } | { build: () => Object3D; rotation?: Vec3 };
-  /** Backdrop colour used when a tint does not set its own, as #rrggbb. */
+  /** Backdrop colour used when a tint does not set its own, as #rrggbb. Keep it dark: the text on it is white. */
   background: string;
+  /** The one bright colour, as #rrggbb. Only the buttons use it, with white text, so they stand out on every screen. */
+  accent: string;
   /** `targets` are material names or object names in the model. */
   finishes: { label: string; targets: string[]; options: Finish[]; defaultId: string };
   tints?: {

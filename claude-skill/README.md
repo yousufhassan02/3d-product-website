@@ -4,7 +4,20 @@ Ask Claude Code for a 3D product website, or only a configurator, and get tested
 
 ## Install
 
-For all your projects:
+In Claude Code:
+
+```
+/plugin marketplace add yousufhassan02/3d-product-website
+/plugin install 3d-product-configurator@3d-product-website
+```
+
+Or with the [Skills CLI](https://skills.sh), which also works for other coding agents:
+
+```bash
+npx skills add yousufhassan02/3d-product-website
+```
+
+Or copy it by hand, for all your projects:
 
 ```bash
 mkdir -p ~/.claude/skills && cp -R 3d-product-configurator ~/.claude/skills/

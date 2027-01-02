@@ -6,20 +6,23 @@ import { type ComponentRef, type KeyboardEvent, type RefObject, Suspense, useCal
 import * as THREE from 'three';
 import { ConfigurableModel, type ConfigurableModelProps } from './ConfigurableModel';
 import { ease, fitDistance } from './motion';
-import type { Pose, ProductConfig, StudioLight } from './types';
+import type { Framing, Pose, ProductConfig, StudioLight } from './types';
 
 type Controls = ComponentRef<typeof OrbitControls>;
 const rad = THREE.MathUtils.degToRad;
+const WHOLE: Framing = { center: [0.5, 0.5], size: [1, 1] };
 
 export interface SceneCanvasProps extends ConfigurableModelProps {
   backdrop: string;
   /** The page moves the camera to this view, and the visitor cannot turn the product. */
   pose?: Pose;
+  /** With a pose: where on the stage the product goes. Defaults to all of it. */
+  framing?: Framing;
   /** Off inside a longer page, so the mouse wheel scrolls it. */
   zoom?: boolean;
 }
 
-export function SceneCanvas({ backdrop, onReady, pose, zoom = true, ...model }: SceneCanvasProps) {
+export function SceneCanvas({ backdrop, onReady, pose, framing = WHOLE, zoom = true, ...model }: SceneCanvasProps) {
   const { config } = model;
   const wrapper = useRef<HTMLDivElement>(null);
   const controls = useRef<Controls>(null);
@@ -79,7 +82,7 @@ export function SceneCanvas({ backdrop, onReady, pose, zoom = true, ...model }: 
           />
         )}
         {half && (pose
-          ? <PoseCamera half={half} camera={config.camera} pose={pose} still={model.reducedMotion} />
+          ? <PoseCamera half={half} camera={config.camera} pose={pose} framing={framing} still={model.reducedMotion} />
           : <FitCamera half={half} camera={config.camera} controls={controls} />)}
         {!slow && <SlowFrames onSlow={() => setSlow(true)} />}
       </Canvas>
@@ -94,18 +97,21 @@ function frame(half: THREE.Vector3, view: ProductConfig['camera'], aspect: numbe
 }
 
 /** Glides to each new pose. Angles and distance are eased apart, so the camera swings round the product, not through it. */
-function PoseCamera({ half, camera: view, pose, still }: { half: THREE.Vector3; camera: ProductConfig['camera']; pose: Pose; still: boolean }) {
+function PoseCamera({ half, camera: view, pose, framing, still }: { half: THREE.Vector3; camera: ProductConfig['camera']; pose: Pose; framing: Framing; still: boolean }) {
   const now = useRef<number[] | null>(null);
   useFrame(({ camera, size }, delta) => {
     if (!size.height) return;
-    const { fit, rise } = frame(half, view, size.width / size.height);
+    const [w, h] = framing.size, [cx, cy] = framing.center;
+    const { fit, rise } = frame(half, view, (size.width * w) / (size.height * h));
     const [x, y, z] = pose.look ?? [0, rise, 0];
-    const goal = [rad(pose.azimuth), rad(pose.polar), pose.zoom ?? 1, x, y, z];
+    const goal = [rad(pose.azimuth), rad(pose.polar), fit / h / (pose.zoom ?? 1), x, y, z, 0.5 - cx, 0.5 - cy];
     const k = still || !now.current ? 1 : ease(Math.min(delta * 1000, 34), 320);
     const v = now.current = (now.current ?? goal).map((from, i) => from + (goal[i] - from) * k);
-    camera.position.setFromSphericalCoords(fit / v[2], v[1], v[0]);
+    camera.position.setFromSphericalCoords(v[2], v[1], v[0]);
     camera.position.x += v[3]; camera.position.y += v[4]; camera.position.z += v[5];
     camera.lookAt(v[3], v[4], v[5]);
+    // Slides the picture, not the camera, so the product is seen from the same angle wherever it stands.
+    (camera as THREE.PerspectiveCamera).setViewOffset(size.width, size.height, v[6] * size.width, v[7] * size.height, size.width, size.height);
   });
   return null;
 }

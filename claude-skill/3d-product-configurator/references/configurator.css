@@ -14,9 +14,14 @@
   color: var(--pc-ink);
   transition: color 200ms ease;
 }
-.pc-backdrop,
-.pc-backdrop > i { position: absolute; inset: 0; }
-.pc-backdrop { z-index: -1; overflow: hidden; }
+
+/* The moving room behind the page. Its parent needs isolation: isolate. */
+.lb { position: fixed; z-index: -1; inset: 0; height: 100lvh; overflow: hidden; pointer-events: none; }
+.lb canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 400ms ease; }
+.lb p { position: absolute; top: 50%; left: 0; margin: 0; translate: 0 -50%; color: #fff; opacity: 0; transition: opacity 600ms ease; }
+.lb[data-words] p { opacity: 0.055; }
+.lb span { display: block; white-space: pre; font-size: 46vh; line-height: 1; font-weight: 700; letter-spacing: -0.05em; animation: lb-pass 90s linear infinite; }
+@keyframes lb-pass { to { transform: translateX(-50%); } }
 
 .pc-title { grid-area: title; }
 .pc-title :is(h1, h2) { margin: 0; font-size: clamp(2rem, 4.2vw, 4rem); line-height: 1; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
@@ -51,7 +56,7 @@
 .pc-slider input { width: 100%; height: 24px; margin: 0; accent-color: var(--pc-ink); cursor: pointer; }
 
 .pc-parts { display: grid; gap: 10px; }
-.pc-parts button { min-height: 52px; padding: 0 22px; border: 0; border-radius: 26px; background: var(--pc-ink); color: var(--pc-paper); font: inherit; font-weight: 600; cursor: pointer; transition: transform 160ms var(--pc-ease); }
+.pc-parts button { min-height: 52px; padding: 0 22px; border: 0; border-radius: 26px; background: var(--pc-accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; transition: transform 160ms var(--pc-ease); }
 .pc-parts button:active { transform: scale(0.97); }
 
 .pc :is(button, a, .pc-canvas):focus-visible,
@@ -76,5 +81,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pc-swatches i, .pc-parts button { transition: none; }
+  .pc-swatches i, .pc-parts button, .lb canvas, .lb p { transition: none; }
+  .lb span { animation: none; }
 }

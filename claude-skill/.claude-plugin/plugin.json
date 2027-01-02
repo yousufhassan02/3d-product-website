@@ -1,0 +1,12 @@
+{
+  "name": "3d-product-configurator",
+  "displayName": "3D Product Website and Configurator",
+  "description": "Build a 3D product website or configurator from one sentence, with tested React Three Fiber components.",
+  "version": "1.1.0",
+  "author": { "name": "Yousuf Hassan", "url": "https://github.com/yousufhassan02" },
+  "homepage": "https://3d-product-website-five.vercel.app",
+  "repository": "https://github.com/yousufhassan02/3d-product-website",
+  "license": "MIT",
+  "keywords": ["3d", "threejs", "react-three-fiber", "configurator", "product", "website", "landing-page"],
+  "skills": ["./3d-product-configurator"]
+}

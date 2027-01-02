@@ -267,11 +267,12 @@ async function record({ app, file, port, gif, play, path = '/' }) {
     const input = live ? ['-ss', String(skip), '-i', await page.video().path()] : ['-framerate', String(FPS), '-i', join(work, '%05d.jpg')];
     const mp4 = join(media, `${file}.mp4`), wav = join(work, 'sound.wav');
     writeSoundtrack(wav, seconds, events);
-    run('ffmpeg', ['-v', 'error', '-y', ...input, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+    run('ffmpeg', ['-v', 'error', '-y', ...input, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-r', String(FPS), '-movflags', '+faststart', mp4]);
     if (gif) {
+      // The backdrop moves in every frame, so the size has to come from the settings: GitHub stops at 10 MB.
       run('ffmpeg', ['-v', 'error', '-y', '-i', mp4, '-vf',
-        'fps=15,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
+        'fps=12,scale=600:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
         join(media, `${file}.gif`)]);
     }
     console.log(`${file}: ${seconds.toFixed(1)} s, ${count} frames`);

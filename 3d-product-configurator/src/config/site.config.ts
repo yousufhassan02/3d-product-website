@@ -8,12 +8,13 @@ export const siteConfig: SiteConfig = {
   shareImage: { src: '/share.jpg', alt: 'The Dome lamp: a red dome shade on a leaning brass stem' },
   action: 'Make it yours',
 
+  opening: {
+    slogan: ['Lift the lid', 'on light.'],
+    text: 'The Dome desk lamp has a shade that lifts off in one move. Scroll to take it apart.',
+    pose: { azimuth: 24, polar: 80, look: [0, 0, 0] },
+  },
+
   scenes: [
-    {
-      title: 'Dome lamp',
-      text: 'A desk lamp with a shade that lifts off in one move. Scroll to take it apart, then pick your own colours.',
-      pose: { azimuth: 24, polar: 78 },
-    },
     {
       title: 'The shade just lifts off',
       text: 'It rests on a wire ring, with nothing to unscrew. Changing a bulb or wiping off the dust takes a few seconds.',
@@ -65,5 +66,5 @@ export const siteConfig: SiteConfig = {
   },
 
   footer: 'Open source under the MIT License. Made by Yousuf Hassan. Studio lighting from Poly Haven (CC0).',
-  theme: { paper: '#f3f5f4', ink: '#101312' },
+  background: '#103f55',
 };
